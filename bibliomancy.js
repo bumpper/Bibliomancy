@@ -31113,6 +31113,14 @@ function displayRandomVerse() {
     }
 }
 
+// Add event listener for reload button to only reload the verse text
+document.addEventListener('DOMContentLoaded', function() {
+	var reloadBtn = document.getElementById('reloadBtn');
+	if (reloadBtn) {
+		reloadBtn.addEventListener('click', displayRandomVerse);
+	}
+});
+
 // Wait for DOM to be ready, then display verse
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', displayRandomVerse);
