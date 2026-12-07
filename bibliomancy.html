@@ -254,6 +254,51 @@ body {
     transform:translateY(1.5px);
     box-shadow:0 1px 0 #900,0 1.5px 1.5px rgba(0,0,0,.4);
 }
+@media (max-width: 600px), (pointer: coarse) {
+    .parchment-modal {
+        padding: 10px;
+        box-sizing: border-box;
+    }
+    .parchment-scroll {
+        width: 100%;
+        min-height: 0;
+        max-height: calc(100dvh - 20px);
+        box-sizing: border-box;
+        padding: 22px 16px;
+        border-width: 3px;
+        border-radius: 14px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .parchment-verse {
+        font-size: 38px;
+        line-height: 1.35;
+        margin-bottom: 24px;
+    }
+    #reloadBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 80px;
+        padding: 0 35px;
+        font-size: 38px;
+        line-height: 1;
+        border-radius: 12px;
+    }
+    #helpBtn {
+        top: 12px;
+        right: 12px;
+        width: 48px;
+        height: 48px;
+        box-sizing: border-box;
+        padding: 0;
+        font-size: 24px;
+        display: inline-grid;
+        place-items: center;
+        line-height: 1;
+    }
+}
 </style>
 <!-- background is of Numbers 16-->
 <div class="hidden-title"><center><h1>Bibliomancy</h1></center></div>
