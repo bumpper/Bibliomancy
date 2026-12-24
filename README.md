@@ -3,6 +3,9 @@
 **Ask a question silently, draw one of 31,103 Bible verses at random, and read it as guidance — a digital oracle for the ancient practice of bibliomancy.**
 
 **Live app:** <https://radius.center/bibliomancy/bibliomancy.html>
+**Help & background:** [help.html](help.html) — how to use the oracle, what bibliomancy is, and its history
+
+Current version: **1.4.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/bibliomancy/help.html).
 
 ## How to use the oracle
 
@@ -61,8 +64,13 @@ Not necessarily related to bibliomancy itself, but a comparison of the holy scri
 | --- | --- |
 | `bibliomancy.html` | The oracle — Tanakh backdrop, parchment panel, verse, RELOAD |
 | `bibliomancy.js` | All 31,103 verses plus `displayRandomVerse()` |
-| `help.html` | Illustrated help page: instructions, history, comparison table |
+| `help.html` | Illustrated help page: instructions, history, comparison table, and the version badge at the top |
 | `index.html` | Redirect to `bibliomancy.html` |
+| `VERSION` | Current app version (semantic `MAJOR.MINOR.PATCH`), read by the release process and Android build |
+| `manifest.json`, `icons/` | Web app manifest and Android/PWA icons (192, 512, maskable 512) |
+| `bibliomancy.apk` | Android Trusted Web Activity package of the live app |
+| `INSTALL.sh` | Installer for macOS and Linux |
+| `INSTALL.ps1` | Installer for Windows |
 | `Tanakh.jpg` | Background photograph |
 | `parchment.jpg` | Parchment texture for the scroll panel |
 | `analytics.js` | Page-view script |
@@ -79,6 +87,61 @@ python -m http.server 8000
 ```
 
 then visit <http://localhost:8000/bibliomancy.html>.
+
+## Install it on your own web server
+
+Bibliomancy is static HTML and JavaScript: it needs **no Node.js, PHP, or database** — only **Git** (to fetch the app from GitHub) and a **web server** (Apache or Nginx on macOS/Linux, IIS on Windows).
+
+Two installers are included because Windows and Unix systems do not share a built-in scripting runtime — there is no single script that runs out of the box on all three:
+
+| OS | Script | Run it with |
+| --- | --- | --- |
+| Windows | `INSTALL.ps1` | PowerShell (as Administrator, so IIS and `C:\inetpub` can be written): `powershell -ExecutionPolicy Bypass -File .\INSTALL.ps1` |
+| macOS | `INSTALL.sh` | Terminal: `./INSTALL.sh` (or `bash INSTALL.sh`) |
+| Linux | `INSTALL.sh` | Terminal: `./INSTALL.sh` (or `sudo bash INSTALL.sh`) |
+
+Each script:
+
+1. Detects the operating system and package manager (apt, dnf, yum, pacman, zypper, Homebrew, winget/Chocolatey, IIS on Windows).
+2. Checks the pre-requirements — Git and a web server (Apache or Nginx on macOS/Linux, IIS on Windows).
+3. If something is missing, explains that it is needed and asks before installing the latest stable version. If it is already installed, checks whether a newer stable version is available and asks whether you would like to upgrade — the upgrade is optional.
+4. Clones the latest version of the app from `https://github.com/bumpper/Bibliomancy.git` and copies it into the web server's document root in a folder named `bibliomancy`, e.g. `/var/www/html/bibliomancy`, `/Library/WebServer/Documents/bibliomancy`, or `C:\inetpub\wwwroot\bibliomancy`.
+5. Prints the installed version, folder, URL (`http://localhost/bibliomancy/bibliomancy.html`), help page and Android APK link when finished.
+
+Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-DryRun` show what would happen without changing anything, and `--webroot DIR` / `-WebRoot DIR` override the detected document root. `INSTALL.sh` also accepts `--server apache|nginx`.
+
+## Android app
+
+`bibliomancy.apk` is the Bibliomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/bibliomancy/bibliomancy.html`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch`.
+
+- Download or sideload: `https://radius.center/bibliomancy/bibliomancy.apk` — copy it to the phone and tap it, or `adb install bibliomancy.apk`.
+- Package: `center.radius.bibliomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `bibliomancy-android/assetlinks.json`).
+- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`bibliomancy-android/build-apk.sh` on the maintainer's PC), which regenerates the APK as `bibliomancy.apk` and copies it into this folder.
+- iOS: `bibliomancy.ipa` is built separately on a Mac; releases built on Windows do not include it.
+
+## Version history
+
+Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor version, fixes and housekeeping bump the patch version. `VERSION` is the source of truth. On every update, the same number must be updated in all of these places:
+
+1. `VERSION`
+2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the [Version history](#version-history) table
+3. The version badge at the top of `help.html` and the `app-version` meta tags in `bibliomancy.html` and `help.html`
+4. The Android `versionName` (via `bibliomancy-android/build-apk.sh`, which reads `VERSION`)
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| 1.0.0 | 2025-10-03 | First release: the Bibliomancy oracle — Tanakh backdrop, parchment scroll, a verse drawn at random from all 31,103 Bible verses, RELOAD button; Tauri desktop wrapper |
+| 1.0.1 | 2025-10-10 | Tauri configs |
+| 1.0.2 | 2025-10-14 | Updated icon set |
+| 1.0.3 | 2025-10-29 | Verse refresh |
+| 1.0.4 | 2025-11-09 | Tauri package update |
+| 1.1.0 | 2026-04-09 | Updated graphics |
+| 1.2.0 | 2026-11-26 | Layout changes |
+| 1.3.0 | 2026-12-06 | Enlarged verse, RELOAD and help button on phones; redesigned help page with instructions, background and history |
+| 1.3.1 | 2026-12-07 | README, repository description and topics, SEO (structured data, social cards, canonical URLs) |
+| 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`bibliomancy.apk`), and `INSTALL.sh` / `INSTALL.ps1` installers |
+
+Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
 ## License
 

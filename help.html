@@ -9,6 +9,8 @@
 <meta name="author" content="Radius.Center">
 <meta name="rating" content="general">
 <meta name="robots" content="FOLLOW,INDEX">
+<meta name="theme-color" content="#8b4513">
+<meta name="app-version" content="1.4.0">
 <meta property="og:locale" content="en_US">
 <link rel="canonical" href="https://radius.center/bibliomancy/help.html">
 <link rel="alternate" hreflang="en" href="https://radius.center/bibliomancy/help.html">
@@ -62,7 +64,10 @@
 }
 </script>
 
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="SHORTCUT ICON" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{
     --ink:#2c1810;
@@ -130,14 +135,35 @@ body{
     box-shadow:0 1px 0 var(--red-dark), 0 2px 3px rgba(0,0,0,.4);
 }
 .back-btn .arrow{ font-size:19px; line-height:1; }
+.top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin:0 0 12px;
+}
 .eyebrow{
-    margin:0 0 8px;
+    margin:0;
     font-family:Verdana,Arial,sans-serif;
     font-size:11px;
     font-weight:bold;
     letter-spacing:.24em;
     text-transform:uppercase;
     color:var(--brown);
+}
+.version{
+    margin:0;
+    padding:4px 12px;
+    background:rgba(139,69,23,.12);
+    border:1px solid rgba(139,69,23,.45);
+    border-radius:999px;
+    font-family:Verdana,Arial,sans-serif;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:.04em;
+    color:#6b3a14;
+    white-space:nowrap;
 }
 h1{
     margin:0 0 10px;
@@ -373,7 +399,10 @@ a:focus-visible, .btn-red:focus-visible, .back-btn:focus-visible{
 <div class="veil" aria-hidden="true"></div>
 <a class="back-btn" href="bibliomancy.html"><span class="arrow" aria-hidden="true">&#8592;</span> Back</a>
 <main class="scroll">
-    <p class="eyebrow">Help</p>
+    <div class="top-row">
+        <p class="eyebrow">Help</p>
+        <p class="version">Version 1.4.0</p>
+    </div>
     <h1>Bibliomancy</h1>
     <p class="tagline">Seeking guidance in scripture &mdash; how the oracle works, and where the practice comes from.</p>
     <div class="chips">
