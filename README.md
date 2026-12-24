@@ -5,7 +5,7 @@
 **Live app:** <https://radius.center/bibliomancy/bibliomancy.html>
 **Help & background:** [help.html](help.html) — how to use the oracle, what bibliomancy is, and its history
 
-Current version: **1.4.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/bibliomancy/help.html).
+Current version: **1.4.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/bibliomancy/help.html).
 
 ## How to use the oracle
 
@@ -71,6 +71,7 @@ Not necessarily related to bibliomancy itself, but a comparison of the holy scri
 | `bibliomancy.apk` | Android Trusted Web Activity package of the live app |
 | `INSTALL.sh` | Installer for macOS and Linux |
 | `INSTALL.ps1` | Installer for Windows |
+| `.gitignore` | Keeps the local packaging projects (`bibliomancy-android/`, `bibliomancy-ios/`) out of the repo |
 | `Tanakh.jpg` | Background photograph |
 | `parchment.jpg` | Parchment texture for the scroll panel |
 | `analytics.js` | Page-view script |
@@ -116,8 +117,17 @@ Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-
 
 - Download or sideload: `https://radius.center/bibliomancy/bibliomancy.apk` — copy it to the phone and tap it, or `adb install bibliomancy.apk`.
 - Package: `center.radius.bibliomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `bibliomancy-android/assetlinks.json`).
-- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`bibliomancy-android/build-apk.sh` on the maintainer's PC), which regenerates the APK as `bibliomancy.apk` and copies it into this folder.
-- iOS: `bibliomancy.ipa` is built separately on a Mac; releases built on Windows do not include it.
+- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run `bibliomancy-android/build-apk.sh` from this folder, which reads `../VERSION` and `../manifest.json`, regenerates the APK, and copies it here as `bibliomancy.apk`.
+
+## iOS app
+
+`bibliomancy.ipa` is the iOS counterpart: a full-screen `WKWebView` wrapping `https://radius.center/bibliomancy/bibliomancy.html`, so web updates show up immediately and a new IPA is only needed to bump the iOS version. **`.ipa` files can only be built on macOS with Xcode**, so it is built separately on a Mac; releases built on Windows do not include it.
+
+- The ready-to-run project lives in `bibliomancy-ios/` (XcodeGen `project.yml`, Swift wrapper, app icon, `build-ipa.sh`). It reads `../VERSION` and writes `../bibliomancy.ipa`.
+- Bundle: `center.radius.bibliomancy`. Build on a Mac with `cd bibliomancy-ios && ./build-ipa.sh` (see `bibliomancy-ios/README.md`).
+- On a phone without a build, install the PWA from Safari: open the app and choose **Share > Add to Home Screen**.
+
+`bibliomancy-android/` and `bibliomancy-ios/` are local packaging projects inside this folder, kept out of the repository by `.gitignore`. **Never upload them to the web server** — `bibliomancy-android/` holds the Android signing keystore and its passwords.
 
 ## Version history
 
@@ -126,7 +136,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 1. `VERSION`
 2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the [Version history](#version-history) table
 3. The version badge at the top of `help.html` and the `app-version` meta tags in `bibliomancy.html` and `help.html`
-4. The Android `versionName` (via `bibliomancy-android/build-apk.sh`, which reads `VERSION`)
+4. The Android `versionName` and `versionCode` (via `bibliomancy-android/build-apk.sh`, which reads `VERSION`) and the iOS build number (via `bibliomancy-ios/build-ipa.sh` on a Mac, which also reads `VERSION`)
 
 | Version | Date | Changes |
 | --- | --- | --- |
@@ -140,6 +150,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.3.0 | 2026-12-06 | Enlarged verse, RELOAD and help button on phones; redesigned help page with instructions, background and history |
 | 1.3.1 | 2026-12-07 | README, repository description and topics, SEO (structured data, social cards, canonical URLs) |
 | 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`bibliomancy.apk`), and `INSTALL.sh` / `INSTALL.ps1` installers |
+| 1.4.1 | 2026-12-23 | Moved the Android and iOS packaging projects inside the app folder and added them to `.gitignore`; added the iOS WKWebView project (`bibliomancy-ios/`); updated build scripts, docs and paths; rebuilt the Android APK |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
