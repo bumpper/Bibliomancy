@@ -1,17 +1,16 @@
 {
   "$schema": "https://schema.tauri.app/config/2.0",
   "productName": "Bibliomancy",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "identifier": "center.radius.bibliomancy",
   "build": {
     "beforeDevCommand": "",
     "beforeBuildCommand": "",
-    "devUrl": "../src",
     "frontendDist": "../src"
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis", "deb", "rpm", "dmg", "app"],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -28,8 +27,10 @@
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "installMode": "perUser",
-        "languages": ["en-US"],
+        "installMode": "currentUser",
+        "languages": [
+          "en-US"
+        ],
         "displayLanguageSelector": false
       }
     },
@@ -51,10 +52,10 @@
     },
     "resources": [],
     "externalBin": [],
-    "copyright": "Copyright © 2025 Radius.Center",
+    "copyright": "Copyright © 2026 Radius.Center",
     "category": "Utility",
-    "shortDescription": "Biblical Divination & Scripture Oracle",
-    "longDescription": "Practice Bibliomancy with random Bible verses for divine guidance. Ask your question and receive a sacred scripture passage as an answer. Ancient biblical divination method for spiritual seekers featuring the complete King James Bible with beautiful parchment-styled presentation."
+    "shortDescription": "Bibliomancy - Biblical Divination & Scripture Oracle",
+    "longDescription": "Practice bibliomancy with random Bible verses: ask your question silently, draw one of 31,103 verses at random and read it as guidance. Includes the help page with background and history, and works fully offline."
   },
   "app": {
     "windows": [
@@ -70,11 +71,7 @@
       }
     ],
     "security": {
-      "csp": null,
-      "assetProtocol": {
-        "enable": true,
-        "scope": ["**"]
-      }
+      "csp": null
     }
   }
 }

@@ -33,9 +33,9 @@ backup/
 backups/
 old/
 original/
-src-tauri/target
-src-tauri/gen
-tauri/src/**/*
+tauri/node_modules/
+tauri/src-tauri/target/
+tauri/src-tauri/gen/
 
 # Local packaging projects: contain the Android signing keystore and the macOS
 # Xcode project. Kept out of the repo and must not be uploaded to the web server.

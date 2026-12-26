@@ -5,7 +5,7 @@
 **Live app:** <https://radius.center/bibliomancy/bibliomancy.html>
 **Help & background:** [help.html](help.html) — how to use the oracle, what bibliomancy is, and its history
 
-Current version: **1.4.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/bibliomancy/help.html).
+Current version: **1.5.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/bibliomancy/help.html).
 
 ## How to use the oracle
 
@@ -69,13 +69,17 @@ Not necessarily related to bibliomancy itself, but a comparison of the holy scri
 | `VERSION` | Current app version (semantic `MAJOR.MINOR.PATCH`), read by the release process and Android build |
 | `manifest.json`, `icons/` | Web app manifest and Android/PWA icons (192, 512, maskable 512) |
 | `bibliomancy.apk` | Android Trusted Web Activity package of the live app |
+| `bibliomancy.exe` | Desktop app for Windows (x64), standalone — no installer needed |
+| `bibliomancy-arm64.exe` | Desktop app for Windows on ARM64, standalone |
+| `bibliomancy`, `bibliomancy.deb`, `bibliomancy.rpm` | Desktop app for Linux x64 (binary, Debian/Ubuntu, Fedora/RHEL) |
+| `bibliomancy-arm64`, `bibliomancy-arm64.deb`, `bibliomancy-arm64.rpm` | Desktop app for Linux ARM64 |
 | `INSTALL.sh` | Installer for macOS and Linux |
 | `INSTALL.ps1` | Installer for Windows |
-| `.gitignore` | Keeps the local packaging projects (`bibliomancy-android/`, `bibliomancy-ios/`) out of the repo |
+| `.gitignore` | Keeps the local packaging projects (`bibliomancy-android/`, `bibliomancy-ios/`) and Tauri build output out of the repo |
 | `Tanakh.jpg` | Background photograph |
 | `parchment.jpg` | Parchment texture for the scroll panel |
 | `analytics.js` | Page-view script |
-| `tauri/` | Optional Tauri desktop wrapper and build notes |
+| `tauri/` | Tauri 2 desktop project and build instructions (see [tauri/README.md](tauri/README.md)) |
 
 ## Running locally
 
@@ -129,6 +133,27 @@ Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-
 
 `bibliomancy-android/` and `bibliomancy-ios/` are local packaging projects inside this folder, kept out of the repository by `.gitignore`. **Never upload them to the web server** — `bibliomancy-android/` holds the Android signing keystore and its passwords.
 
+## Desktop app (Windows, Linux, macOS)
+
+The same web app is packaged as a native desktop application with [Tauri](https://tauri.app) 2.13.1, with the page, the verse data and the images embedded inside the binary, so it works fully offline. The Tauri project lives in `tauri/`; everything below is built from it and saved in this folder, next to `bibliomancy.html`.
+
+| OS | Architecture | Files |
+| --- | --- | --- |
+| Windows | x64 | `bibliomancy.exe` — standalone executable, no installer |
+| Windows | ARM64 | `bibliomancy-arm64.exe` — standalone executable |
+| Linux | x64 | `bibliomancy` (binary), `bibliomancy.deb` (Debian/Ubuntu), `bibliomancy.rpm` (Fedora/RHEL) |
+| Linux | ARM64 | `bibliomancy-arm64`, `bibliomancy-arm64.deb`, `bibliomancy-arm64.rpm` |
+| macOS | Intel | `bibliomancy.dmg` — built on a Mac |
+| macOS | Apple Silicon | `bibliomancy-arm64.dmg` — built on a Mac |
+
+- ARM64 builds always carry the `-arm64` suffix.
+- All desktop builds take their version from `VERSION` (via `tauri/scripts/sync-web.sh`), the same source of truth as the web app, APK and IPA.
+- **Rebuilt on every release** so they stay in sync: `sync-web.sh`, then Windows `npm run build:windows` and `npm run build:windows:arm64`, then `tauri/scripts/build-linux-vps.sh` for Linux x64 + ARM64, and on a Mac `npm run build:macos:arm64` / `build:macos:x64` for the disk images.
+- Install: run the `.exe` or the Linux binary directly; on Debian/Ubuntu `sudo apt install ./bibliomancy.deb` (or `./bibliomancy-arm64.deb`), on Fedora/RHEL `sudo dnf install ./bibliomancy.rpm` (or `./bibliomancy-arm64.rpm`); on macOS open the `.dmg` (unsigned: right-click → Open on first launch).
+- **`.dmg` files can only be built on macOS**, so they are not present in releases built on Windows; the ready-to-run macOS instructions are in [tauri/README.md](tauri/README.md).
+
+Full build instructions, including cross-compiling the Windows ARM64 `.exe` on Windows and the Linux builds on the VPS Docker container, are in [tauri/README.md](tauri/README.md).
+
 ## Version history
 
 Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor version, fixes and housekeeping bump the patch version. `VERSION` is the source of truth. On every update, the same number must be updated in all of these places:
@@ -137,6 +162,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the [Version history](#version-history) table
 3. The version badge at the top of `help.html` and the `app-version` meta tags in `bibliomancy.html` and `help.html`
 4. The Android `versionName` and `versionCode` (via `bibliomancy-android/build-apk.sh`, which reads `VERSION`) and the iOS build number (via `bibliomancy-ios/build-ipa.sh` on a Mac, which also reads `VERSION`)
+5. The Tauri desktop builds: `tauri/scripts/sync-web.sh` copies the new web files and writes `VERSION` into the Tauri files; then rebuild `bibliomancy.exe`, `bibliomancy-arm64.exe` (Windows), the six Linux files (`tauri/scripts/build-linux-vps.sh` on the VPS) and, on a Mac, `bibliomancy.dmg` / `bibliomancy-arm64.dmg`. See [tauri/README.md](tauri/README.md).
 
 | Version | Date | Changes |
 | --- | --- | --- |
@@ -151,6 +177,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.3.1 | 2026-12-07 | README, repository description and topics, SEO (structured data, social cards, canonical URLs) |
 | 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`bibliomancy.apk`), and `INSTALL.sh` / `INSTALL.ps1` installers |
 | 1.4.1 | 2026-12-23 | Moved the Android and iOS packaging projects inside the app folder and added them to `.gitignore`; added the iOS WKWebView project (`bibliomancy-ios/`); updated build scripts, docs and paths; rebuilt the Android APK |
+| 1.5.0 | 2026-12-25 | Tauri desktop app upgraded to Tauri 2.13.1 with the current web app embedded; standalone Windows exe (`bibliomancy.exe`) and Windows ARM64 exe (`bibliomancy-arm64.exe`); Linux binary, `.deb` and `.rpm` for x64 and ARM64 built on the VPS; macOS build instructions (`bibliomancy.dmg`, `bibliomancy-arm64.dmg`); desktop builds synced from `VERSION` and rebuilt on every release; rebuilt the Android APK |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
